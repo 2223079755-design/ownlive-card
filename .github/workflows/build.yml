@@ -23,7 +23,10 @@ jobs:
       - name: Clone Theos
         run: |
           export THEOS=$HOME/theos
-          git clone --recursive --depth=1 https://github.com/theos/theos.git $THEOS
+          git clone --depth=1 https://github.com/theos/theos.git $THEOS
+          rm -rf "$THEOS/toolchain"
+          git clone --depth=1 https://github.com/theos/toolchain.git "$THEOS/toolchain"
+          chmod -R +x "$THEOS/toolchain/linux" 2>/dev/null || true
           echo "THEOS=$THEOS" >> $GITHUB_ENV
           echo "$THEOS/bin" >> $GITHUB_PATH
           ls $THEOS
