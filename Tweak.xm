@@ -1,4 +1,4 @@
-// OwnLiveCard —— 卡密门（方案 B）
+﻿// OwnLiveCard —— 卡密门（方案 B）
 // 作用：hook 插件总闸 _OLActivateRuntimeOK + 面板打开入口，校验你自己服务器的卡密
 // 编译：Theos；无需修改本文件即可出包（kAPI / kPubB64 已在下方填好）
 
@@ -287,3 +287,4 @@ static void init_card(void) {
         }
     });
 }
+
