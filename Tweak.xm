@@ -271,7 +271,7 @@ static void installHooks(void) {
     if (oc && !orig_openPanel) {
         Method m = class_getInstanceMethod(oc, @selector(openPanel));
         if (m) {
-            orig_openPanel = (void *)method_getImplementation(m);
+            orig_openPanel = (void (*)(id, SEL))method_getImplementation(m);
             method_setImplementation(m, (IMP)my_openPanel);
         }
     }
@@ -287,4 +287,5 @@ static void init_card(void) {
         }
     });
 }
+
 
