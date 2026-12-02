@@ -7,36 +7,17 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install deps
+      - name: Setup Theos
         run: |
-          sudo apt-get update
-          sudo apt-get install -y make git curl xz-utils file
-          curl -sL https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64 -o ldid
-          chmod +x ldid
-          sudo mv ldid /usr/local/bin/ldid
-          ldid -h 2>&1 | head -3 || true
-
-      - name: Clone Theos
-        run: |
+          brew install ldid || true
           export THEOS=$HOME/theos
-          git clone --depth=1 https://github.com/theos/theos.git $THEOS
-          rm -rf "$THEOS/toolchain"
-          git clone --depth=1 https://github.com/theos/toolchain.git "$THEOS/toolchain"
-          chmod -R +x "$THEOS/toolchain/linux" 2>/dev/null || true
+          git clone --recursive --depth=1 https://github.com/theos/theos.git $THEOS
           echo "THEOS=$THEOS" >> $GITHUB_ENV
           echo "$THEOS/bin" >> $GITHUB_PATH
-          ls $THEOS
-          ls $THEOS/toolchain 2>/dev/null || true
-
-      - name: Fetch SDK
-        run: |
-          rm -rf "$THEOS/sdks"
-          git clone --depth=1 https://github.com/theos/sdks.git "$THEOS/sdks"
-          ls $THEOS/sdks
 
       - name: Build
         run: |
