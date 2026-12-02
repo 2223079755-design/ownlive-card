@@ -7,27 +7,54 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Theos
+
+      - name: Install deps
         run: |
-          brew install ldid || true
+          sudo apt-get update
+          sudo apt-get install -y make git curl xz-utils file
+          curl -sL https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64 -o ldid
+          chmod +x ldid
+          sudo mv ldid /usr/local/bin/ldid
+          ldid -h 2>&1 | head -3 || true
+
+      - name: Clone Theos
+        run: |
           export THEOS=$HOME/theos
-          git clone --recursive --depth=1 https://github.com/theos/theos.git $THEOS 2>/dev/null || true
+          git clone --recursive --depth=1 https://github.com/theos/theos.git $THEOS
           echo "THEOS=$THEOS" >> $GITHUB_ENV
           echo "$THEOS/bin" >> $GITHUB_PATH
-      - name: Build tweak
+          ls $THEOS
+          ls $THEOS/toolchain 2>/dev/null || true
+
+      - name: Fetch SDK
+        run: |
+          if [ ! -d "$THEOS/sdks/iPhoneOS.sdk" ]; then
+            git clone --depth=1 https://github.com/theos/sdks.git $THEOS/sdks
+          fi
+          ls $THEOS/sdks
+
+      - name: Build
         run: |
           export THEOS=$HOME/theos
-          make package FINALPACKAGE=1 2>&1 | tail -40
-      - name: Collect dylib
+          export PATH=$THEOS/bin:$PATH
+          set -o pipefail
+          make package FINALPACKAGE=1 2>&1 | tee build.log
+
+      - name: Collect
+        if: always()
         run: |
           mkdir -p out
-          find . -name "OwnLiveCard.dylib" -exec cp {} out/ \; || true
-          cp packages/*.deb out/ 2>/dev/null || true
+          find . -name "*.dylib" -exec cp {} out/ \; || true
+          find . -name "*.deb" -exec cp {} out/ \; || true
+          cp build.log out/ 2>/dev/null || true
+          ls -la out
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: OwnLiveCard
           path: out/*
-          if-no-files-found: error
+          if-no-files-found: warn
