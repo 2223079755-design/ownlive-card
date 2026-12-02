@@ -1,0 +1,9 @@
+Package: com.yourname.ownlivecard
+Name: OwnLiveCard
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: OwnLive 卡密门（体验/周/月/长期）
+Maintainer: you
+Author: you
+Section: Tweaks
+Depends: mobilesubstrate
